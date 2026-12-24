@@ -25,15 +25,15 @@ alarm -> agent loop (LangGraph) -> checks in code -> human approval -> simulated
 
 ## Results
 
-Measured before the evidence check was added; a second evaluation on new incidents is in progress. 30 held-out synthetic incidents, Qwen3-4B (Q4_K_M) on 4 CPU cores:
+30 new held-out synthetic incidents, Qwen3-4B (Q4_K_M) on 4 CPU cores, all checks active:
 
 | Approach | Correct diagnosis (95% CI) | Wrong but accepted by the checks | Median time | Mean tokens |
 |---|---|---|---|---|
-| Fixed rules, no LLM | 29/30 (83–99%) | n/a | 0.0 s | 0 |
-| One LLM call with all context | 24/30 (63–90%) | 3 | 25.1 s | 875 |
-| Tool-calling agent | 24/30 (63–90%) | 5 | 40.6 s | 4918 |
+| Fixed rules, no LLM | 28/30 (79–98%) | n/a | 0.0 s | 0 |
+| One LLM call with all context | 24/30 (63–90%) | 2 | 24.7 s | 864 |
+| Tool-calling agent | 25/30 (66–93%) | 5 | 39.8 s | 4826 |
 
-**On this data, simple rules win and the agent is no better than one LLM call.** The incidents were written together with the runbooks, which favours rules. One injected log line did fool the agent; the checks sent that case to a person with no action. Details and errors: [docs/RESULTATS.md](docs/RESULTATS.md).
+**On this data, simple rules win and the agent is not clearly better than one LLM call.** The incidents were written together with the runbooks, which favours rules. The evidence check was added after a first test set, where the agent had invented a log line. On these new incidents it stopped no wrong answer and sent one correct answer to a person; paraphrased false evidence still passes. That is why every action needs human approval. Both test sets and all errors: [docs/RESULTATS.md](docs/RESULTATS.md).
 
 ## Run it
 
@@ -43,7 +43,7 @@ Python 3.11+ and a [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Th
 pip install -e ".[dev]"
 pytest                       # no model needed
 
-llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M -c 8192 -np 1 --jinja --port 8080
+llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M -c 8192 -np 1 --jinja --cache-ram 0 --port 8080
 
 export LLM_DISABLE_THINKING=1 CLIENT_API_KEY=client OPERATOR_API_KEY=operator
 uvicorn ops_agent.api:app
@@ -53,7 +53,7 @@ curl -X POST localhost:8000/demo/incidents -H "x-api-key: client" \
 
 To approve, read the action with the operator key at `GET /actions/{id}`, then post its `digest` and your name to `/actions/{id}/approve`.
 
-Evaluate again: `python -m evals.run --split test --systems rules one_shot_rag agent --out evals/results/mine.json`
+Evaluate again: `python -m evals.run --split test2 --systems rules one_shot_rag agent --out evals/results/mine.json`
 
 ## Not done yet
 

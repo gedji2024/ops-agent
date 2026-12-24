@@ -56,6 +56,12 @@ Réponses justes ou fausses arrêtées par la vérification des preuves :
 
 La vérification des preuves a été ajoutée après la lecture des erreurs du premier jeu de test. Elle est donc mesurée ici sur d'autres incidents. Elle contrôle que les citations et les valeurs viennent bien des données lues, pas que le raisonnement est juste.
 
+- **Elle n'a arrêté aucune erreur dans ce jeu** et a renvoyé une réponse juste à une personne. L'agent garde 5 diagnostics faux acceptés sur 30.
+- **Une preuve inventée passe encore** quand elle est paraphrasée. Sur `cpu_saturation-9007`, l'agent écrit que la perte de paquets est « above 2 » et que des retransmissions figurent dans les journaux.
+- **L'agent confond panne de salle et panne de ventilateur** dans les trois cas de panne de salle, même quand il note que les serveurs voisins chauffent aussi.
+
+L'évaluation a été interrompue par un manque de mémoire, puis reprise là où elle s'était arrêtée après la désactivation du cache de prompts du serveur (`--cache-ram 0`).
+
 ## Premier jeu de test (30 incidents, avant la vérification des preuves)
 
 {table(test)}
