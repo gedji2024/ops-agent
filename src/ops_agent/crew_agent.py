@@ -95,11 +95,12 @@ class CrewAgent(Agent):
                         result_as_answer=fn["name"] == "submit_diagnosis")
 
         llm = CrewLLM(self.llm, trace, self.max_steps)
-        worker = CrewWorker(role="Incident analyst", goal="Find the fault and submit one diagnosis",
+        worker = CrewWorker(role="Incident analyst", goal="Find the fault, one step at a time",
                             backstory=SYSTEM, llm=llm, tools=[make_tool(s) for s in SPECS], cache=False,
                             max_iter=self.max_steps, max_retry_limit=0, allow_delegation=False, verbose=False)
         task = Task(description=f"Alarm: {sc.alarm}. Host: {sc.host}.", agent=worker,
-                    expected_output="One call to submit_diagnosis.", guardrail_max_retries=self.max_steps,
+                    expected_output="A diagnosis based on the metrics, the logs and a runbook that you have read.",
+                    guardrail_max_retries=self.max_steps,
                     guardrail=lambda _: (True, json.dumps(submitted[-1])) if submitted
                     else (False, "Use a tool, or call submit_diagnosis."))
         try:
