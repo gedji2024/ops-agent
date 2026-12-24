@@ -1,5 +1,7 @@
 # ops-agent
 
+![ci](https://github.com/gedji2024/ops-agent/actions/workflows/ci.yml/badge.svg)
+
 An LLM agent that diagnoses simulated data-center incidents from telemetry, logs and runbooks, then proposes one action that a person must approve.
 
 Personal project, built with AI assistance. All incidents are synthetic and all actions are simulated.
@@ -11,18 +13,19 @@ alarm -> agent loop (LangGraph) -> checks in code -> human approval -> simulated
             | get_metrics           | runbook was retrieved
             | get_logs              | fault and action match it
             | compare_rack          | action allowed, host in scope
-            | search_runbooks (embeddings + FAISS)
+            | search_runbooks       | evidence found in the data read
+              (embeddings + FAISS)
 ```
 
 - **The model has no authority.** It can only read the hosts of its incident and submit an answer. Eight actions are allowed, and each needs one approval that is bound to its exact content, expires, and works once.
-- **Unsupported answers go to a person.** The cited runbook must have been retrieved, and the fault and action must match it. This does not prove that the diagnosis is right.
+- **Unsupported answers go to a person.** The cited runbook must have been retrieved, the fault and action must match it, and quoted logs and values must come from the data the agent read. This does not prove that the diagnosis is right.
 - **Every run is traced:** tool calls, latency, tokens and estimated cost, as JSON lines and Prometheus metrics.
 - **Any OpenAI-compatible model works**, including Azure OpenAI. The default is a local open-weight model, so no paid API is needed.
 - **Runbook search is also an MCP server:** `python -m ops_agent.mcp_server`.
 
 ## Results
 
-30 held-out synthetic incidents, Qwen3-4B (Q4_K_M) on 4 CPU cores:
+Measured before the evidence check was added; a second evaluation on new incidents is in progress. 30 held-out synthetic incidents, Qwen3-4B (Q4_K_M) on 4 CPU cores:
 
 | Approach | Correct diagnosis (95% CI) | Wrong but accepted by the checks | Median time | Mean tokens |
 |---|---|---|---|---|
@@ -55,7 +58,9 @@ Evaluate again: `python -m evals.run --split test --systems rules one_shot_rag a
 ## Not done yet
 
 - No real incident data.
-- The Docker image and the Azure deployment have not been tried. The Bicep file compiles.
+- The Azure deployment has not been tried. CI compiles the Bicep file, then builds and starts the Docker image.
 - Approvals are kept in memory unless `APPROVAL_DB` is set. Operators share one key.
 
-Deployment steps, results in detail and an interview guide are in `docs/` (in French).
+Deployment steps and detailed results are in `docs/` (in French).
+
+MIT license.

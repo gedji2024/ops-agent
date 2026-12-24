@@ -1,6 +1,6 @@
 # Déployer sur Azure
 
-Rien n'a encore été déployé. Le fichier Bicep compile, mais ni l'image Docker ni le déploiement n'ont été essayés. Vérifiez chaque étape.
+Rien n'a encore été déployé. L'image Docker est construite et démarrée à chaque envoi sur GitHub, et le fichier Bicep compile. Le déploiement lui-même n'a pas été essayé. Vérifiez chaque étape.
 
 ## Avant de commencer
 
