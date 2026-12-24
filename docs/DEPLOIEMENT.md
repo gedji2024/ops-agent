@@ -43,6 +43,12 @@ Un diagnostic peut dépasser le délai maximal d'une requête HTTP sur Container
 
 Remplacez le conteneur du modèle par ces variables : `AZURE_OPENAI_ENDPOINT`, `LLM_API_KEY`, `LLM_MODEL` (nom de votre déploiement), `PRICE_IN_PER_M` et `PRICE_OUT_PER_M` (prix affichés par Azure). Les abonnements d'essai ont souvent un quota nul pour ces modèles.
 
+**Ce chemin est testé contre un faux serveur local, pas contre Azure** (`tests/test_azure_mock.py`). Le faux serveur suit le [format documenté par Microsoft](https://learn.microsoft.com/en-us/azure/foundry/reference/rest/chat-create-chat-completion) : adresse `/openai/v1/chat/completions`, en-tête `api-key`, champs `model` et `messages`. Avant un vrai essai :
+
+- Ne définissez pas `LLM_DISABLE_THINKING` : cette option est propre à Qwen.
+- Choisissez un modèle qui accepte `temperature` et `max_tokens`. Le client envoie ces deux champs, que [la plupart des modèles de raisonnement refusent](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning).
+- Lisez [CONFIDENTIALITE.md](CONFIDENTIALITE.md) : les journaux lus par l'agent partiraient chez Microsoft.
+
 ## Google Cloud (facultatif)
 
 La même image tourne sur Cloud Run avec un serveur de modèle joignable par `LLM_BASE_URL`. Cette voie n'a pas été préparée en détail ni essayée.
