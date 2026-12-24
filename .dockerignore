@@ -1,0 +1,5 @@
+.git
+.venv
+evals/results
+__pycache__
+*.gguf

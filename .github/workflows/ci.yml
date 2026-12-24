@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - run: az bicep build --file infra/main.bicep --stdout > /dev/null
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ops-agent .
+      - name: Start the container and call it
+        run: |
+          docker run -d --name app -p 8000:8000 -e CLIENT_API_KEY=ci ops-agent
+          curl -sf --retry 20 --retry-delay 1 --retry-all-errors localhost:8000/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/demo/incidents)" != 200
+          docker exec app python -c "from ops_agent.rag import *; print(RunbookIndex(fastembed_embedder()).search('disk full, no space left'))" | tee out.txt
+          grep -q "('RB-03'" out.txt

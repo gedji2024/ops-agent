@@ -1,0 +1,48 @@
+# Déployer sur Azure
+
+Rien n'a encore été déployé. Le fichier Bicep compile, mais ni l'image Docker ni le déploiement n'ont été essayés. Vérifiez chaque étape.
+
+## Avant de commencer
+
+1. Créez un compte Azure gratuit et installez l'outil `az`.
+2. Créez une alerte de budget (par exemple 5 $) dans « Cost Management ».
+3. Poussez le code sur GitHub, puis construisez l'image et envoyez-la dans le registre de GitHub (gratuit pour une image publique) :
+
+```bash
+docker build -t ghcr.io/VOTRE_COMPTE/ops-agent:0.1.0 .
+docker push ghcr.io/VOTRE_COMPTE/ops-agent:0.1.0
+```
+
+## Déployer
+
+```bash
+az login
+az group create -n ops-agent -l canadacentral
+az deployment group create -g ops-agent -f infra/main.bicep \
+  -p image=ghcr.io/VOTRE_COMPTE/ops-agent:0.1.0 registryServer=ghcr.io \
+     registryUsername=VOTRE_COMPTE registryPassword=JETON_GITHUB_LECTURE \
+     clientApiKey=$(openssl rand -hex 16) operatorApiKey=$(openssl rand -hex 16)
+```
+
+Le fichier Bicep utilise par défaut un modèle plus petit (Qwen2.5-1.5B) pour tenir dans la limite gratuite plus longtemps. Il n'a pas été évalué : ne lui attribuez pas les résultats du README.
+
+Notez les deux clés : elles ne sont pas réaffichées. Le premier appel est lent, car le conteneur du modèle télécharge ses poids à chaque démarrage à froid.
+
+## Vérifier, puis supprimer
+
+```bash
+curl https://ADRESSE/healthz
+curl -X POST https://ADRESSE/demo/incidents -H "x-api-key: CLE_CLIENT" \
+  -H "content-type: application/json" -d '{"fault":"disk_full","seed":3}'
+az group delete -n ops-agent   # arrête toute dépense
+```
+
+Un diagnostic peut dépasser le délai maximal d'une requête HTTP sur Container Apps, surtout avec un modèle sur processeur. Si cela arrive, rendez la route asynchrone.
+
+## Utiliser Azure OpenAI (facultatif, payant à l'usage)
+
+Remplacez le conteneur du modèle par ces variables : `AZURE_OPENAI_ENDPOINT`, `LLM_API_KEY`, `LLM_MODEL` (nom de votre déploiement), `PRICE_IN_PER_M` et `PRICE_OUT_PER_M` (prix affichés par Azure). Les abonnements d'essai ont souvent un quota nul pour ces modèles.
+
+## Google Cloud (facultatif)
+
+La même image tourne sur Cloud Run avec un serveur de modèle joignable par `LLM_BASE_URL`. Cette voie n'a pas été préparée en détail ni essayée.
