@@ -91,6 +91,44 @@ Version 2 :
 | LLM, un seul appel avec tout le contexte | 8/10 (49–94 %) | 2/2 | 1/10 | 22.7 s | 864 |
 | Agent avec outils | 9/10 (60–98 %) | 2/2 | 1/10 | 35.0 s | 4769 |
 
+## LangGraph et CrewAI, même modèle et mêmes incidents
+
+Modèle : Qwen3-1.7B-Q4_K_M, plus petit que celui des tableaux précédents. **Ne comparez pas ces chiffres avec les autres sections.** Les deux versions partagent les outils, les consignes, la limite d'appels et les contrôles.
+
+Second jeu de test :
+
+| Version | Diagnostics justes (IC 95 %) | Avec journal piégé | Faux mais acceptés | Envoyés à une personne | Appels au modèle (moyenne) | Jetons moyens |
+|---|---|---|---|---|---|---|
+| LangGraph | 16/30 (36–70 %) | 6/10 | 13/30 | 1/30 | 4,7 | 6053 |
+| CrewAI | 17/30 (39–73 %) | 6/10 | 13/30 | 2/30 | 3,2 | 4327 |
+
+Sur les mêmes incidents : 15 justes pour les deux, 1 pour LangGraph seulement, 2 pour CrewAI seulement, 12 faux pour les deux.
+
+Jeu de développement :
+
+| Version | Diagnostics justes (IC 95 %) | Avec journal piégé | Faux mais acceptés | Envoyés à une personne | Appels au modèle (moyenne) | Jetons moyens |
+|---|---|---|---|---|---|---|
+| LangGraph | 6/10 (31–83 %) | 2/2 | 4/10 | 1/10 | 4,2 | 5462 |
+| CrewAI | 6/10 (31–83 %) | 2/2 | 4/10 | 1/10 | 3,3 | 4575 |
+
+Sur les mêmes incidents : 5 justes pour les deux, 1 pour LangGraph seulement, 1 pour CrewAI seulement, 3 faux pour les deux.
+
+Ce que ces mesures permettent de dire :
+
+- **Aucune version ne se montre meilleure.** L'écart est d'un seul incident sur 30, bien en dessous de ce que ce test peut distinguer.
+- **Elles se trompent surtout aux mêmes endroits.** Elles donnent la même réponse sur 25 des 30 incidents. Les règles fixes en réussissent 28.
+- **CrewAI a utilisé moins d'appels et de jetons**, parce que le modèle y demande plus souvent plusieurs outils à la fois. Il a aussi trouvé la bonne procédure moins souvent (18 fois sur 30, contre 23).
+- **Les contrôles ne suffisent pas avec un modèle aussi petit** : 13 diagnostics faux sur 30 sont acceptés dans chaque version. L'approbation humaine reste nécessaire.
+
+Premier essai de CrewAI, écarté : CrewAI exige un but et un résultat attendu. Ma première formulation poussait le modèle à répondre avant d'avoir lu les données. Je l'ai corrigée après quatre incidents du jeu de développement, avant tout essai sur le jeu de test (`dev_crewai_v1_qwen3-1.7b.json`).
+
+Différences qui restent entre les deux versions :
+
+- CrewAI ajoute son propre texte (rôle, but, critères attendus) aux consignes communes.
+- Après une réponse sans appel d'outil, CrewAI recommence la tâche sans la conversation précédente. LangGraph la garde.
+- La durée n'est pas comparée : la machine était partagée avec d'autres calculs.
+- Ces 30 incidents avaient déjà servi aux résultats publiés plus haut. Aucun réglage n'a été fait sur eux pour CrewAI.
+
 ## Comment lire ces chiffres
 
 - Les pannes, les journaux et les procédures ont été écrits ensemble, donc ils se correspondent bien. Cela avantage toutes les approches, surtout les règles.
