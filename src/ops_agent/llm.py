@@ -14,6 +14,7 @@ class Reply:
     prompt_tokens: int
     completion_tokens: int
     latency_s: float
+    scripted: bool = False  # demo mode: no model was called
 
 
 class ChatClient:

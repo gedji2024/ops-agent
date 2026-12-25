@@ -21,6 +21,9 @@ class Trace:
         self.price = float(os.getenv("PRICE_IN_PER_M", "0")), float(os.getenv("PRICE_OUT_PER_M", "0"))
 
     def llm(self, r) -> None:
+        if r.scripted:  # demo mode must not look like model usage
+            self.spans.append({"type": "scripted"})
+            return
         self.spans.append({"type": "llm", "latency_s": round(r.latency_s, 3), "prompt_tokens": r.prompt_tokens,
                            "completion_tokens": r.completion_tokens})
         TOKENS.labels("prompt").inc(r.prompt_tokens)

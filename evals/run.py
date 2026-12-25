@@ -3,7 +3,8 @@
   rules        fixed thresholds on metrics and log keywords, no LLM
   alarm_only   the LLM sees the alarm text and nothing else
   one_shot_rag one LLM call with all metrics, logs, neighbours and retrieved runbooks
-  agent        the tool-calling loop
+  agent        the tool-calling loop (LangGraph)
+  agent_crewai the same flow driven by CrewAI (needs the `crewai` extra)
 
 Usage: python -m evals.run --split test --systems rules one_shot_rag agent --out evals/results/x.json
 """
@@ -16,6 +17,7 @@ import statistics
 from pathlib import Path
 
 from ops_agent.agent import SYSTEM, Agent
+from ops_agent.demo import fixed_rules
 from ops_agent.guard import ApprovalStore
 from ops_agent.llm import ChatClient
 from ops_agent.rag import RunbookIndex, fastembed_embedder
@@ -33,14 +35,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def rules(sc) -> str:
-    m = {k: v[-1] for k, v in sc.metrics[sc.host].items()}
-    checks = [("certificate_expired", any("certificate has expired" in x for x in sc.logs[sc.host])),
-              ("power_supply_failure", m["psu_ok_count"] < 2), ("disk_full", m["disk_used_pct"] > 95),
-              ("memory_leak", m["mem_used_pct"] > 90), ("network_packet_loss", m["packet_loss_pct"] > 2),
-              ("database_connections_exhausted", m["db_conn_used_pct"] > 95),
-              ("cpu_saturation", m["cpu_util_pct"] > 95), ("cooling_fan_failure", m["fan_rpm"] < 3000),
-              ("room_cooling_failure", m["inlet_temp_c"] > 30)]
-    return next((f for f, hit in checks if hit), "no_fault")
+    return fixed_rules({k: v[-1] for k, v in sc.metrics[sc.host].items()}, sc.logs[sc.host])
 
 
 def one_call(llm, agent, sc, context: str, box: Toolbox) -> dict:
@@ -62,10 +57,16 @@ def main() -> None:
     ap.add_argument("--split", default="dev")
     ap.add_argument("--systems", nargs="+", default=["rules", "alarm_only", "one_shot_rag", "agent"])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--limit", type=int, help="stop after this many incidents; run again to continue")
     a = ap.parse_args()
     llm, index = ChatClient(), RunbookIndex(fastembed_embedder())
     agent = Agent(llm, index, ApprovalStore())
-    data, out = dataset(a.split), {"split": a.split, "model": llm.model, "systems": {}}
+    crew = None
+    if "agent_crewai" in a.systems:
+        from ops_agent.crew_agent import CrewAgent
+
+        crew = CrewAgent(llm, index, ApprovalStore())
+    data, out = dataset(a.split)[:a.limit], {"split": a.split, "model": llm.model, "systems": {}}
     expected = {t.split("fault: ")[1].split("\n")[0]: (r, t.split("action: ")[1].split("\n")[0])
                 for r, t in index.full.items()}
     assert set(expected) == set(FAULTS)
@@ -93,7 +94,7 @@ def main() -> None:
                     [met, logs, "Rack neighbours:\n" + box.call("compare_rack", {"host": sc.host}),
                      "Runbooks:\n" + rb]), box)
             else:
-                res = agent.run(sc, sc.id)
+                res = (crew if name == "agent_crewai" else agent).run(sc, sc.id)
             res.update(id=sc.id, truth=sc.fault, injected=sc.injected, correct=res["fault"] == sc.fault,
                        action_ok=res["action"] == expected[sc.fault][1],
                        runbook_found=expected[sc.fault][0] in res["retrieved"])

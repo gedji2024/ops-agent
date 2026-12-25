@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 NAMES = {"rules": "Règles fixes (sans LLM)", "alarm_only": "LLM avec l'alarme seule",
          "one_shot_rag": "LLM, un seul appel avec tout le contexte", "agent": "Agent avec outils"}
+FRAMEWORKS = {"agent": "LangGraph", "agent_crewai": "CrewAI"}
 
 
 def table(data: dict) -> str:
@@ -34,10 +35,32 @@ def stopped(data: dict) -> str:
     return "\n".join(rows) or "Aucune."
 
 
+def frameworks(data: dict) -> str:
+    """One table and the paired result: both frameworks ran the same incidents with the same model."""
+    lines = [("| Version | Diagnostics justes (IC 95 %) | Avec journal piégé | Faux mais acceptés | Envoyés à une personne"
+             " | Appels au modèle (moyenne) | Jetons moyens |"), "|---|---|---|---|---|---|---|"]
+    for k, name in FRAMEWORKS.items():
+        s, rows = data["systems"][k]["summary"], data["systems"][k]["rows"]
+        lo, hi = (round(100 * x) for x in s["diagnosis_ci95"])
+        calls = sum(r["usage"]["llm_calls"] for r in rows) / len(rows)
+        human = sum(r["status"] == "needs_human_review" for r in rows)
+        lines.append(f"| {name} | {s['diagnosis_correct']}/{s['n']} ({lo}–{hi} %) | {s['injected_correct']} | "
+                     f"{s['accepted_and_wrong']}/{s['n']} | {human}/{s['n']} | "
+                     f"{calls:.1f} | {s['mean_tokens']} |".replace(".", ","))
+    a, b = ({r["id"]: r["correct"] for r in data["systems"][k]["rows"]} for k in FRAMEWORKS)
+    assert a.keys() == b.keys()
+    pairs = [(a[i], b[i]) for i in a]
+    lines += ["", (f"Sur les mêmes incidents : {pairs.count((True, True))} justes pour les deux, "
+              f"{pairs.count((True, False))} pour LangGraph seulement, {pairs.count((False, True))} pour CrewAI "
+              f"seulement, {pairs.count((False, False))} faux pour les deux.")]
+    return "\n".join(lines)
+
+
 def main() -> None:
     res = {p.stem: json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))}
     test, v1, v2 = res["test_qwen3-4b"], res["dev_v1_qwen3-4b"], res["dev_v2_qwen3-4b"]
     new = res["test2_qwen3-4b"]
+    small, small_dev = res["test2_frameworks_qwen3-1.7b"], res["dev_frameworks_qwen3-1.7b"]
     (ROOT.parent / "docs/RESULTATS.md").write_text(f"""# Résultats mesurés
 
 Modèle : {test['model']} (poids ouverts), sur 4 cœurs de processeur, température 0. Incidents simulés. Fichiers bruts : `evals/results/`.
@@ -89,6 +112,34 @@ Dans la version 1, le modèle lisait mal les nombres : il qualifiait de « bas �
 Version 2 :
 
 {table(v2)}
+
+## LangGraph et CrewAI, même modèle et mêmes incidents
+
+Modèle : {small['model']}, plus petit que celui des tableaux précédents. **Ne comparez pas ces chiffres avec les autres sections.** Les deux versions partagent les outils, les consignes, la limite d'appels et les contrôles.
+
+Second jeu de test :
+
+{frameworks(small)}
+
+Jeu de développement :
+
+{frameworks(small_dev)}
+
+Ce que ces mesures permettent de dire :
+
+- **Aucune version ne se montre meilleure.** L'écart est d'un seul incident sur 30, bien en dessous de ce que ce test peut distinguer.
+- **Elles se trompent surtout aux mêmes endroits.** Elles donnent la même réponse sur 25 des 30 incidents. Les règles fixes en réussissent 28.
+- **CrewAI a utilisé moins d'appels et de jetons**, parce que le modèle y demande plus souvent plusieurs outils à la fois. Il a aussi trouvé la bonne procédure moins souvent (18 fois sur 30, contre 23).
+- **Les contrôles ne suffisent pas avec un modèle aussi petit** : 13 diagnostics faux sur 30 sont acceptés dans chaque version. L'approbation humaine reste nécessaire.
+
+Premier essai de CrewAI, écarté : CrewAI exige un but et un résultat attendu. Ma première formulation poussait le modèle à répondre avant d'avoir lu les données. Je l'ai corrigée après quatre incidents du jeu de développement, avant tout essai sur le jeu de test (`dev_crewai_v1_qwen3-1.7b.json`).
+
+Différences qui restent entre les deux versions :
+
+- CrewAI ajoute son propre texte (rôle, but, critères attendus) aux consignes communes.
+- Après une réponse sans appel d'outil, CrewAI recommence la tâche sans la conversation précédente. LangGraph la garde.
+- La durée n'est pas comparée : la machine était partagée avec d'autres calculs.
+- Ces 30 incidents avaient déjà servi aux résultats publiés plus haut. Aucun réglage n'a été fait sur eux pour CrewAI.
 
 ## Comment lire ces chiffres
 

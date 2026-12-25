@@ -56,6 +56,17 @@ class ApprovalStore:
         if n != 1:
             raise Denied("action is not pending or has expired")
 
+    def reject(self, aid: str, expected_digest: str, approver: str) -> dict:
+        """A rejected action is closed for good. An expired one can still be rejected: nothing runs."""
+        row = self.get(aid)
+        if row["digest"] != expected_digest:
+            raise Denied("rejection does not match the action content")
+        n = self.db.execute("UPDATE actions SET status='rejected', approver=? WHERE id=? AND status='pending'",
+                            (approver, aid)).rowcount
+        if n != 1:
+            raise Denied("action is not pending")
+        return {"id": aid, "action": row["action"], "target": row["target"], "result": "rejected"}
+
     def execute(self, aid: str) -> dict:
         row = self.get(aid)
         if digest(row["action"], row["target"], row["incident"]) != row["digest"]:

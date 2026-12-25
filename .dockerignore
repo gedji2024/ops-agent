@@ -1,5 +1,7 @@
 .git
-.venv
+.venv*
 evals/results
 __pycache__
 *.gguf
+web/node_modules
+web/dist
