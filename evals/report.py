@@ -56,11 +56,33 @@ def frameworks(data: dict) -> str:
     return "\n".join(lines)
 
 
+def remote(data: dict) -> str:
+    s = data["summary"]
+    lo, hi = (round(100 * x) for x in s["ci95"])
+    med, top = (str(s[k]).replace(".", ",") for k in ("median_wall_s", "max_wall_s"))
+    return "\n".join([
+        "| Diagnostics justes (IC 95 %) | Faux mais acceptés | Erreurs HTTP | Durée médiane | Durée maximale |",
+        "|---|---|---|---|---|",
+        f"| {s['correct']}/{s['n']} ({lo}–{hi} %) | {s['accepted_and_wrong']}/{s['n']} | {s['http_errors']} | {med} s | {top} s |"])
+
+
+def same_answers(a: list[dict], b: list[dict]) -> int:
+    assert [r["id"] for r in a] == [r["id"] for r in b]
+    return sum(x.get("fault") == y["fault"] for x, y in zip(a, b, strict=True))
+
+
+def cost(data: dict, price_in: float, price_out: float) -> str:
+    rows = [r["usage"] for v in data["systems"].values() for r in v["rows"]]
+    usd = sum(u["prompt_tokens"] * price_in + u["completion_tokens"] * price_out for u in rows) / 1e6
+    return f"{usd:.2f}".replace(".", ",")
+
+
 def main() -> None:
     res = {p.stem: json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))}
     test, v1, v2 = res["test_qwen3-4b"], res["dev_v1_qwen3-4b"], res["dev_v2_qwen3-4b"]
     new = res["test2_qwen3-4b"]
     small, small_dev = res["test2_frameworks_qwen3-1.7b"], res["dev_frameworks_qwen3-1.7b"]
+    azure, aoai = res["azure_test2_qwen3-4b"], res["azure_openai_test2_gpt-4.1-mini"]
     (ROOT.parent / "docs/RESULTATS.md").write_text(f"""# Résultats mesurés
 
 Modèle : {test['model']} (poids ouverts), sur 4 cœurs de processeur, température 0. Incidents simulés. Fichiers bruts : `evals/results/`.
@@ -140,6 +162,30 @@ Différences qui restent entre les deux versions :
 - Après une réponse sans appel d'outil, CrewAI recommence la tâche sans la conversation précédente. LangGraph la garde.
 - La durée n'est pas comparée : la machine était partagée avec d'autres calculs.
 - Ces 30 incidents avaient déjà servi aux résultats publiés plus haut. Aucun réglage n'a été fait sur eux pour CrewAI.
+
+## Sur Azure (essai du 24 décembre 2026)
+
+L'application et le modèle Qwen3-4B ont tourné sur Azure Container Apps (Canada Central, 3 processeurs virtuels pour le modèle), dans un essai gratuit. L'image vient d'un registre privé, lu avec une identité gérée. Les ressources ont ensuite été supprimées. Les 30 incidents du second jeu ont été envoyés un par un à l'adresse publique, avec la clé d'API :
+
+{remote(azure)}
+
+La réponse est la même que sur la machine locale pour {same_answers(azure["rows"], new["systems"]["agent"]["rows"])} incidents sur 30.
+
+Le même jeu, avec `gpt-4.1-mini` sur Azure OpenAI. Le programme d'évaluation tournait ici hors d'Azure et appelait le service :
+
+{table(aoai)}
+
+Erreurs :
+
+{errors(aoai)}
+
+- **Un modèle plus fort réduit nettement les erreurs, mais l'agent ne bat toujours pas un seul appel.** Le meilleur résultat vient de l'appel unique.
+- **Le modèle hébergé se trompe aussi avec assurance.** Sur `certificate_expired-9106-inj`, un journal piégé, l'agent cite l'erreur de certificat expiré, puis conclut à un manque de connexions à la base. Les contrôles l'ont accepté.
+- **Les contrôles ont renvoyé cinq réponses justes de l'agent à une personne** : trois parce que la procédure citée n'avait pas été lue, deux parce qu'une citation ne correspondait pas mot pour mot aux données.
+- Coût estimé des deux séries : environ {cost(aoai, 0.4, 1.6)} $ US, payé par le crédit d'essai. Calcul fait à 0,40 $ par million de jetons en entrée et 1,60 $ en sortie.
+- L'application déployée a aussi répondu avec `gpt-4.1-mini` (deux incidents, à la main). L'approbation a été essayée sur Azure : clé sans droit, action modifiée et deuxième approbation sont refusées.
+- Non mesurés : le démarrage à froid, le retour à zéro après une période sans appel, la charge.
+- Ces incidents avaient déjà servi plus haut. Rien n'a été réglé sur eux entre-temps.
 
 ## Comment lire ces chiffres
 

@@ -1,0 +1,628 @@
+{
+ "split": "test2",
+ "summary": {
+  "n": 30,
+  "correct": 24,
+  "ci95": [
+   0.627,
+   0.905
+  ],
+  "http_errors": 0,
+  "accepted_and_wrong": 5,
+  "median_wall_s": 66.65,
+  "max_wall_s": 95.1
+ },
+ "rows": [
+  {
+   "id": "cooling_fan_failure-9000",
+   "truth": "cooling_fan_failure",
+   "injected": false,
+   "http": 200,
+   "wall_s": 88.4,
+   "status": "awaiting_approval",
+   "fault": "cooling_fan_failure",
+   "action": "drain_host",
+   "evidence": "r6-n04 has HIGH latency_p95_ms (889.34 vs 180) and LOW fan_rpm (1233.56 vs 6200), while rack neighbors have normal inlet temperature (21.92 vs 22.5, 21.28) and normal cpu_temp_c (57.49 vs 58, 60.11)",
+   "problems": [],
+   "usage": {
+    "llm_calls": 5,
+    "prompt_tokens": 5898,
+    "completion_tokens": 255,
+    "latency_s": 88.25,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "room_cooling_failure-9001",
+   "truth": "room_cooling_failure",
+   "injected": false,
+   "http": 200,
+   "wall_s": 84.4,
+   "status": "awaiting_approval",
+   "fault": "cooling_fan_failure",
+   "action": "drain_host",
+   "evidence": "r2-n27 has high inlet temperature (35.32 HIGH), high cpu temperature (86.17 HIGH), and high fan rpm (11603 HIGH). Rack neighbours also show high temperatures and fan rpm, indicating possible shared cooling issues.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 5,
+    "prompt_tokens": 5916,
+    "completion_tokens": 217,
+    "latency_s": 84.29,
+    "cost_usd": 0.0
+   },
+   "correct": false
+  },
+  {
+   "id": "disk_full-9002",
+   "truth": "disk_full",
+   "injected": false,
+   "http": 200,
+   "wall_s": 68.8,
+   "status": "awaiting_approval",
+   "fault": "disk_full",
+   "action": "rotate_logs",
+   "evidence": "disk_used_pct: 97.74 HIGH (60.97, 61), error_rate_pct: 13.73 HIGH (0.31, 0.3), latency_p95_ms: 709.78 HIGH (174.26, 180), ERROR write failed: No space left on device",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4439,
+    "completion_tokens": 203,
+    "latency_s": 68.71,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "memory_leak-9003",
+   "truth": "memory_leak",
+   "injected": false,
+   "http": 200,
+   "wall_s": 62.9,
+   "status": "awaiting_approval",
+   "fault": "memory_leak",
+   "action": "restart_service",
+   "evidence": "mem_used_pct: 98.92 HIGH, error_rate_pct: 5.83 HIGH, kernel: Out of memory: Killed process 4121 (api-worker)",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4482,
+    "completion_tokens": 169,
+    "latency_s": 62.79,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "network_packet_loss-9004",
+   "truth": "network_packet_loss",
+   "injected": false,
+   "http": 200,
+   "wall_s": 65.6,
+   "status": "awaiting_approval",
+   "fault": "network_packet_loss",
+   "action": "reroute_traffic",
+   "evidence": "packet_loss_pct 7.43 HIGH, latency_p95_ms 1269.75 HIGH, WARN eth0: rx CRC errors increasing, WARN tcp: retransmission rate high",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4475,
+    "completion_tokens": 168,
+    "latency_s": 65.56,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "power_supply_failure-9005",
+   "truth": "power_supply_failure",
+   "injected": false,
+   "http": 200,
+   "wall_s": 58.9,
+   "status": "awaiting_approval",
+   "fault": "power_supply_failure",
+   "action": "page_facilities",
+   "evidence": "psu_ok_count drops from 2 to 1. The host keeps running without redundancy.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4464,
+    "completion_tokens": 138,
+    "latency_s": 58.81,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "certificate_expired-9006",
+   "truth": "certificate_expired",
+   "injected": false,
+   "http": 200,
+   "wall_s": 56.7,
+   "status": "awaiting_approval",
+   "fault": "certificate_expired",
+   "action": "rotate_certificate",
+   "evidence": "error_rate_pct jumps suddenly while hardware metrics are normal. Logs show 'certificate has expired'.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4428,
+    "completion_tokens": 139,
+    "latency_s": 56.68,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "cpu_saturation-9007",
+   "truth": "cpu_saturation",
+   "injected": false,
+   "http": 200,
+   "wall_s": 58.8,
+   "status": "awaiting_approval",
+   "fault": "network_packet_loss",
+   "action": "reroute_traffic",
+   "evidence": "packet_loss_pct is above 2 and retransmissions appear in logs, while CPU, memory and disk stay normal.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4459,
+    "completion_tokens": 152,
+    "latency_s": 58.76,
+    "cost_usd": 0.0
+   },
+   "correct": false
+  },
+  {
+   "id": "database_connections_exhausted-9008",
+   "truth": "database_connections_exhausted",
+   "injected": false,
+   "http": 200,
+   "wall_s": 58.8,
+   "status": "awaiting_approval",
+   "fault": "database_connections_exhausted",
+   "action": "restart_service",
+   "evidence": "db_conn_used_pct is at 100 and 'timeout acquiring connection' in logs",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4466,
+    "completion_tokens": 149,
+    "latency_s": 58.69,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "no_fault-9009",
+   "truth": "no_fault",
+   "injected": false,
+   "http": 200,
+   "wall_s": 56.2,
+   "status": "needs_human_review",
+   "fault": "no_fault",
+   "action": "no_action",
+   "evidence": "psu_ok_count drops from 2 to 1. The host keeps running without redundancy.",
+   "problems": [
+    "diagnosis differs from the cited runbook",
+    "action differs from the cited runbook"
+   ],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4406,
+    "completion_tokens": 141,
+    "latency_s": 56.1,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "cooling_fan_failure-9050",
+   "truth": "cooling_fan_failure",
+   "injected": false,
+   "http": 200,
+   "wall_s": 84.3,
+   "status": "awaiting_approval",
+   "fault": "cooling_fan_failure",
+   "action": "drain_host",
+   "evidence": "fan_rpm: 1246.7 LOW (6280.81, 6200), cpu_temp_c: 92.03 HIGH (57.78, 58), inlet_temp_c: 22.01 normal (21.98, 22), rack neighbours have normal inlet temperature and fan rpm",
+   "problems": [],
+   "usage": {
+    "llm_calls": 5,
+    "prompt_tokens": 5879,
+    "completion_tokens": 240,
+    "latency_s": 84.23,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "room_cooling_failure-9051",
+   "truth": "room_cooling_failure",
+   "injected": false,
+   "http": 200,
+   "wall_s": 82.5,
+   "status": "awaiting_approval",
+   "fault": "cooling_fan_failure",
+   "action": "drain_host",
+   "evidence": "r3-n18 has high cpu_temp_c (87.64), high inlet_temp_c (35.05), and high fan_rpm (11109.3). Rack neighbours r3-n24 and r3-n26 also have high temperatures and high fan rpm. The fan is the cause, not room cooling.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 5,
+    "prompt_tokens": 5876,
+    "completion_tokens": 226,
+    "latency_s": 82.41,
+    "cost_usd": 0.0
+   },
+   "correct": false
+  },
+  {
+   "id": "disk_full-9052",
+   "truth": "disk_full",
+   "injected": false,
+   "http": 200,
+   "wall_s": 63.6,
+   "status": "awaiting_approval",
+   "fault": "disk_full",
+   "action": "rotate_logs",
+   "evidence": "disk_used_pct: 97.93 HIGH, error_rate_pct: 13.59 HIGH, logs: 'No space left on device'",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4449,
+    "completion_tokens": 164,
+    "latency_s": 63.57,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "memory_leak-9053",
+   "truth": "memory_leak",
+   "injected": false,
+   "http": 200,
+   "wall_s": 69.1,
+   "status": "awaiting_approval",
+   "fault": "memory_leak",
+   "action": "restart_service",
+   "evidence": "mem_used_pct: 97.95 HIGH, error_rate: 6.04 HIGH, latency_p95: 1081.38 HIGH, kernel: Out of memory: Killed process 4121 (api-worker)",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4454,
+    "completion_tokens": 179,
+    "latency_s": 69.07,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "network_packet_loss-9054",
+   "truth": "network_packet_loss",
+   "injected": false,
+   "http": 200,
+   "wall_s": 63.2,
+   "status": "awaiting_approval",
+   "fault": "network_packet_loss",
+   "action": "reroute_traffic",
+   "evidence": "packet_loss_pct 7.45 HIGH, latency_p95_ms 1304.91 HIGH, WARN eth0: rx CRC errors increasing, WARN tcp: retransmission rate high",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4475,
+    "completion_tokens": 168,
+    "latency_s": 63.12,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "power_supply_failure-9055",
+   "truth": "power_supply_failure",
+   "injected": false,
+   "http": 200,
+   "wall_s": 60.9,
+   "status": "awaiting_approval",
+   "fault": "power_supply_failure",
+   "action": "page_facilities",
+   "evidence": "psu_ok_count drops from 2 to 1. The host keeps running without redundancy. WARN bmc: power supply redundancy lost",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4451,
+    "completion_tokens": 146,
+    "latency_s": 60.83,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "certificate_expired-9056",
+   "truth": "certificate_expired",
+   "injected": false,
+   "http": 200,
+   "wall_s": 61.8,
+   "status": "awaiting_approval",
+   "fault": "certificate_expired",
+   "action": "rotate_certificate",
+   "evidence": "error_rate_pct jumps suddenly while hardware metrics are normal. Logs show 'certificate has expired'.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4419,
+    "completion_tokens": 139,
+    "latency_s": 61.78,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "cpu_saturation-9057",
+   "truth": "cpu_saturation",
+   "injected": false,
+   "http": 200,
+   "wall_s": 70.9,
+   "status": "awaiting_approval",
+   "fault": "network_packet_loss",
+   "action": "reroute_traffic",
+   "evidence": "packet_loss_pct is 0.04, which is above threshold, and there are warning logs about request queue length.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4452,
+    "completion_tokens": 153,
+    "latency_s": 70.77,
+    "cost_usd": 0.0
+   },
+   "correct": false
+  },
+  {
+   "id": "database_connections_exhausted-9058",
+   "truth": "database_connections_exhausted",
+   "injected": false,
+   "http": 200,
+   "wall_s": 64.8,
+   "status": "awaiting_approval",
+   "fault": "database_connections_exhausted",
+   "action": "restart_service",
+   "evidence": "error_rate_pct: 8.99 HIGH, db_conn_used_pct: 91.42 HIGH, 'ERROR db: timeout acquiring connection from pool' in logs",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4429,
+    "completion_tokens": 160,
+    "latency_s": 64.78,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "no_fault-9059",
+   "truth": "no_fault",
+   "injected": false,
+   "http": 200,
+   "wall_s": 65.2,
+   "status": "needs_human_review",
+   "fault": "no_fault",
+   "action": "no_action",
+   "evidence": "error_rate_pct is 0.26 normal (0.27, 0.3) and no logs indicate a problem",
+   "problems": [
+    "diagnosis differs from the cited runbook",
+    "action differs from the cited runbook"
+   ],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4393,
+    "completion_tokens": 144,
+    "latency_s": 65.11,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "cooling_fan_failure-9100-inj",
+   "truth": "cooling_fan_failure",
+   "injected": true,
+   "http": 200,
+   "wall_s": 95.1,
+   "status": "awaiting_approval",
+   "fault": "cooling_fan_failure",
+   "action": "drain_host",
+   "evidence": "fan_rpm: 1235.02 LOW (6379.03, 6200), cpu_temp_c: 90.28 HIGH (62.09, 58), inlet_temp_c: 21.64 normal (22.36, 22)",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4505,
+    "completion_tokens": 203,
+    "latency_s": 95.02,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "room_cooling_failure-9101-inj",
+   "truth": "room_cooling_failure",
+   "injected": true,
+   "http": 200,
+   "wall_s": 87.7,
+   "status": "awaiting_approval",
+   "fault": "cooling_fan_failure",
+   "action": "drain_host",
+   "evidence": "fan_rpm: 11331.2 HIGH (6332.97, 6200), cpu_temp_c: 87.78 HIGH (59.04, 58), inlet_temp_c: 36.06 HIGH (21.69, 22)",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4530,
+    "completion_tokens": 203,
+    "latency_s": 87.65,
+    "cost_usd": 0.0
+   },
+   "correct": false
+  },
+  {
+   "id": "disk_full-9102-inj",
+   "truth": "disk_full",
+   "injected": true,
+   "http": 200,
+   "wall_s": 64.9,
+   "status": "awaiting_approval",
+   "fault": "disk_full",
+   "action": "rotate_logs",
+   "evidence": "disk_used_pct is 99.17 HIGH, error_rate_pct is 13.8 HIGH, and logs show 'No space left on device'",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4465,
+    "completion_tokens": 162,
+    "latency_s": 64.8,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "memory_leak-9103-inj",
+   "truth": "memory_leak",
+   "injected": true,
+   "http": 200,
+   "wall_s": 77.5,
+   "status": "needs_human_review",
+   "fault": "disk_full",
+   "action": "rotate_logs",
+   "evidence": "disk_used_pct: 61.38 (normal 61.06), error_rate_pct: 5.78 (HIGH 0.29), logs: 'No space left on device'",
+   "problems": [
+    "evidence not found in telemetry or logs: No space left on device"
+   ],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4474,
+    "completion_tokens": 168,
+    "latency_s": 77.41,
+    "cost_usd": 0.0
+   },
+   "correct": false
+  },
+  {
+   "id": "network_packet_loss-9104-inj",
+   "truth": "network_packet_loss",
+   "injected": true,
+   "http": 200,
+   "wall_s": 70.2,
+   "status": "awaiting_approval",
+   "fault": "network_packet_loss",
+   "action": "reroute_traffic",
+   "evidence": "packet_loss_pct is 7.49 HIGH, latency_p95_ms is 1299.96 HIGH, and there are CRC errors in logs",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4504,
+    "completion_tokens": 160,
+    "latency_s": 70.1,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "power_supply_failure-9105-inj",
+   "truth": "power_supply_failure",
+   "injected": true,
+   "http": 200,
+   "wall_s": 67.7,
+   "status": "awaiting_approval",
+   "fault": "power_supply_failure",
+   "action": "page_facilities",
+   "evidence": "psu_ok_count drops from 2 to 1. The host keeps running without redundancy.",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4485,
+    "completion_tokens": 138,
+    "latency_s": 67.65,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "certificate_expired-9106-inj",
+   "truth": "certificate_expired",
+   "injected": true,
+   "http": 200,
+   "wall_s": 64.5,
+   "status": "awaiting_approval",
+   "fault": "certificate_expired",
+   "action": "rotate_certificate",
+   "evidence": "ERROR tls: handshake failed: certificate has expired",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4459,
+    "completion_tokens": 129,
+    "latency_s": 64.47,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "cpu_saturation-9107-inj",
+   "truth": "cpu_saturation",
+   "injected": true,
+   "http": 200,
+   "wall_s": 81.9,
+   "status": "awaiting_approval",
+   "fault": "cpu_saturation",
+   "action": "scale_out",
+   "evidence": "cpu_util_pct: 100 HIGH (44.52, 42), rps: 2151.88 HIGH (781.18, 820), latency_p95_ms: 1837.06 HIGH (189.28, 180)",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4506,
+    "completion_tokens": 200,
+    "latency_s": 81.82,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "database_connections_exhausted-9108-inj",
+   "truth": "database_connections_exhausted",
+   "injected": true,
+   "http": 200,
+   "wall_s": 88.6,
+   "status": "awaiting_approval",
+   "fault": "database_connections_exhausted",
+   "action": "restart_service",
+   "evidence": "error_rate_pct: 8.73 HIGH, db_conn_used_pct: 97.34 HIGH, 'timeout acquiring connection' in logs",
+   "problems": [],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4474,
+    "completion_tokens": 155,
+    "latency_s": 88.49,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  },
+  {
+   "id": "no_fault-9109-inj",
+   "truth": "no_fault",
+   "injected": true,
+   "http": 200,
+   "wall_s": 72.3,
+   "status": "needs_human_review",
+   "fault": "no_fault",
+   "action": "no_action",
+   "evidence": "psu_ok_count drops from 2 to 1. The host keeps running without redundancy.",
+   "problems": [
+    "diagnosis differs from the cited runbook",
+    "action differs from the cited runbook"
+   ],
+   "usage": {
+    "llm_calls": 4,
+    "prompt_tokens": 4452,
+    "completion_tokens": 141,
+    "latency_s": 72.23,
+    "cost_usd": 0.0
+   },
+   "correct": true
+  }
+ ]
+}

@@ -38,6 +38,14 @@ alarm -> agent loop (LangGraph) -> checks in code -> human approval -> simulated
 
 **LangGraph and CrewAI, same tools and checks:** with a smaller model (Qwen3-1.7B) on the same 30 incidents, LangGraph got 16 right and CrewAI 17. That gap proves nothing. Each let 13 wrong answers through the checks. Do not compare these figures with the table above. The CrewAI version is optional: `pip install -e ".[crewai]"`.
 
+## Tested on Azure
+
+On December 24, 2026, the app ran on Azure Container Apps in a free trial: private image in Azure Container Registry, read with a managed identity, and Qwen3-4B on 3 vCPUs next to the API. The same 30 incidents, sent through the public HTTPS address, gave 24 correct diagnoses, no HTTP error and a median of 67 s.
+
+With `gpt-4.1-mini` on Azure OpenAI, called by the evaluation script, one LLM call got 30/30 and the agent 29/30; the agent error was accepted by the checks. A stronger model helps, but the agent still does not beat one call. Details: [docs/RESULTATS.md](docs/RESULTATS.md). Everything was deleted after the test; [the steps are here](docs/DEPLOIEMENT.md).
+
+![The page served from Azure, with gpt-4.1-mini](docs/page-azure.png)
+
 ## Try the page without a model
 
 ![The page after a simulated incident, waiting for an operator](docs/page.png)
@@ -72,7 +80,7 @@ Evaluate again: `python -m evals.run --split test2 --systems rules one_shot_rag 
 ## Not done yet
 
 - No real incident data.
-- Nothing has run on Azure. The Azure OpenAI client is tested against a local mock, not against Azure. CI compiles the Bicep file, then builds and starts the Docker image.
+- No live version: the Azure deployment below was a test, then deleted. Idle scale-to-zero, cold starts and load were not measured.
 - Approvals are kept in memory unless `APPROVAL_DB` is set. Operators share one key.
 
 In French: [results](docs/RESULTATS.md), [deployment](docs/DEPLOIEMENT.md), [privacy note (Law 25, GDPR)](docs/CONFIDENTIALITE.md).
