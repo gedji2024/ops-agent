@@ -1,7 +1,6 @@
 # Manual: build the image and push it to an Azure Container Registry. ACR_TOKEN is a 3-hour token, see docs/DEPLOIEMENT.md
 name: push-acr
 on:
-  push: {branches: [azure-deploy]}
   workflow_dispatch:
     inputs:
       registry: {description: "Login server, e.g. name.azurecr.io", required: true}
@@ -12,8 +11,8 @@ jobs:
   push:
     runs-on: ubuntu-latest
     env:
-      IMAGE: ${{ inputs.registry || vars.ACR_REGISTRY }}/ops-agent:${{ inputs.tag || '0.2.0' }}
-      REGISTRY: ${{ inputs.registry || vars.ACR_REGISTRY }}
+      IMAGE: ${{ inputs.registry }}/ops-agent:${{ inputs.tag }}
+      REGISTRY: ${{ inputs.registry }}
       ACR_TOKEN: ${{ secrets.ACR_TOKEN }}
     steps:
       - uses: actions/checkout@v4

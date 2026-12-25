@@ -19,6 +19,7 @@ resource env 'Microsoft.App/managedEnvironments@2024-03-01' = {
   name: 'ops-agent-env'
   location: location
   properties: {
+    workloadProfiles: [ { name: 'Consumption', workloadProfileType: 'Consumption' } ] // allows 4 vCPU and 8 GiB per replica
     appLogsConfiguration: {
       destination: 'log-analytics'
       logAnalyticsConfiguration: { customerId: logs.properties.customerId, sharedKey: logs.listKeys().primarySharedKey }
@@ -51,6 +52,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
   identity: { type: 'UserAssigned', userAssignedIdentities: { '${identity.id}': {} } }
   properties: {
     managedEnvironmentId: env.id
+    workloadProfileName: 'Consumption'
     configuration: {
       ingress: { external: true, targetPort: 8000, allowInsecure: false }
       registries: [ { server: registry.properties.loginServer, identity: identity.id } ]
