@@ -75,6 +75,6 @@ Evaluate again: `python -m evals.run --split test2 --systems rules one_shot_rag 
 - Nothing has run on Azure. The Azure OpenAI client is tested against a local mock, not against Azure. CI compiles the Bicep file, then builds and starts the Docker image.
 - Approvals are kept in memory unless `APPROVAL_DB` is set. Operators share one key.
 
-In French: [results](docs/RESULTATS.md), [deployment](docs/DEPLOIEMENT.md), [privacy note (Law 25, GDPR)](docs/CONFIDENTIALITE.md), [demo and interview guide](docs/GUIDE_ENTREVUE_WEB.md).
+In French: [results](docs/RESULTATS.md), [deployment](docs/DEPLOIEMENT.md), [privacy note (Law 25, GDPR)](docs/CONFIDENTIALITE.md).
 
 MIT license.
